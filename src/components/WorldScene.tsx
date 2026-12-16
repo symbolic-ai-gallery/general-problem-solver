@@ -153,6 +153,7 @@ export default function WorldScene(props: Props) {
     const leftHand = ball(0.13, fur, monkey, -0.49, 1.03, 0.23),
       rightHand = ball(0.13, fur, monkey, 0.49, 1.03, 0.23);
     const arms = [-1, 1].map((side) => ({
+      side,
       shoulder: new THREE.Vector3(side * 0.37, 1.52, 0.1),
       upper: mesh(
         new THREE.CylinderGeometry(0.105, 0.105, 1, 10),
@@ -184,17 +185,23 @@ export default function WorldScene(props: Props) {
         const wrist = [leftHand, rightHand][i].position;
         const direction = wrist.clone().sub(arm.shoulder),
           length = direction.length();
-        const perpendicular = new THREE.Vector3()
-          .crossVectors(direction, new THREE.Vector3(0, 0, 1))
+        // Keep each elbow on its own side even when a hand rises above the
+        // shoulder. The YZ component folds the arm back as the hand drops.
+        const segmentLength = 0.65;
+        const bend = new THREE.Vector3(
+          arm.side * segmentLength,
+          -direction.z,
+          direction.y,
+        )
+          .projectOnPlane(direction)
           .normalize();
         const elbow = arm.shoulder
           .clone()
           .add(wrist)
           .multiplyScalar(0.5)
           .addScaledVector(
-            perpendicular,
-            (i === 0 ? -1 : 1) *
-              Math.sqrt(Math.max(0, 0.65 ** 2 - (length / 2) ** 2)),
+            bend,
+            Math.sqrt(Math.max(0, segmentLength ** 2 - (length / 2) ** 2)),
           );
         arm.elbow.position.copy(elbow);
         bone(arm.upper, arm.shoulder, elbow);

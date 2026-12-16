@@ -1,5 +1,7 @@
 # GPS · General Problem Solver
 
+![General Problem Solver · 猴子怎样才能拿到香蕉？](./.github/assets/readme-zh-CN.jpg)
+
 通用问题解决者的浏览器教学复刻。以用户提供的多语言 GPS 实现为参考，重新实现 PAIP 风格的目标栈与手段—目的分析；全部求解在本地 Web Worker 中完成，不需要模型服务或 API Key。
 
 这是可观察的教学实现，不是 1950 年代 IPL 原程序的逐行移植。搜索采用给定的目标与操作符顺序，不保证完备性或最短计划。失败表示本轮搜索没有找到计划，并不证明问题无解。
